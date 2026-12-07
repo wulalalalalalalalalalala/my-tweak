@@ -1,7 +1,3 @@
-TARGET := LCForcePlayback
-TARGET_VERSION := 1.0
-PACKAGE_NAME := com.yourname.lcforceplayback
-
 include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = LCForcePlayback
