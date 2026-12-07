@@ -1,0 +1,9 @@
+Package: com.yourname.lcforceplayback
+Name: LCForcePlayback
+Version: 1.0
+Architecture: iphoneos-arm
+Description: Force AVAudioSession category to playback so games ignore the silent switch. Made for LiveContainer injection.
+Maintainer: You
+Author: You
+Section: Tweaks
+Depends: mobilesubstrate
