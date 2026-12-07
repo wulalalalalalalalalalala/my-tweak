@@ -24,9 +24,21 @@ jobs:
           export THEOS=$HOME/theos
           make ARCHS=arm64
 
-      - name: Upload dylib
-        uses: actions/upload-artifact@v4
-        with:
-          name: LCForcePlayback-dylib
-          path: .theos/obj/debug/LCForcePlayback.dylib
-          if-no-files-found: error
+      - name: Patch CydiaSubstrate dependency for LiveContainer
+        run: |
+          SRC=.theos/obj/debug/LCForcePlayback.dylib
+          OLD="/Library/Frameworks/CydiaSubstrate.framework/CydiaSubstrate"
+          echo "=== dependencies before patch ==="
+          otool -L "$SRC"
+
+          mkdir -p out/1-rpath-framework out/2-rpath-plain
+
+          cp "$SRC" out/1-rpath-framework/LCForcePlayback.dylib
+          if otool -L out/1-rpath-framework/LCForcePlayback.dylib | grep -q "$OLD"; then
+            install_name_tool -change "$OLD" "@rpath/CydiaSubstrate.framework/CydiaSubstrate" out/1-rpath-framework/LCForcePlayback.dylib
+          fi
+          ldid -S out/1-rpath-framework/LCForcePlayback.dylib
+
+          cp "$SRC" out/2-rpath-plain/LCForcePlayback.dylib
+          if otool -L out/2-rpath-plain/LCForcePlayback.dylib | grep -q "$OLD"; then
+            install_name_tool -change "$OLD" "@rpath/CydiaSubstrate" out/2-rpath-pla
