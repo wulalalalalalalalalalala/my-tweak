@@ -15,6 +15,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y fakeroot git perl unzip build-essential curl xz-utils
+          sudo apt-get install -y libtinfo5 || sudo ln -sf /lib/x86_64-linux-gnu/libtinfo.so.6 /lib/x86_64-linux-gnu/libtinfo.so.5
 
       - name: Install Theos and iOS toolchain
         run: |
@@ -29,6 +30,9 @@ jobs:
           mkdir -p /tmp/sdks
           tar -xzf /tmp/sdks.tar.gz -C /tmp/sdks --strip-components=1
           cp -a /tmp/sdks/*.sdk $HOME/theos/sdks/
+
+      - name: Verify clang works
+        run: $HOME/theos/toolchain/linux/iphone/bin/clang --version
 
       - name: Build tweak
         run: make
