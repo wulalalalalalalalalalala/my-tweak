@@ -11,10 +11,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Prepare Theos
-        uses: beerpiss/theos-action@v1
-        with:
-          cache: true
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fakeroot git perl unzip build-essential curl xz-utils
+
+      - name: Install Theos and iOS toolchain
+        run: |
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+          curl -L -o /tmp/toolchain.tar.lzma https://github.com/sbingner/llvm-project/releases/download/v10.0.0-2/linux-ios-arm64e-clang-toolchain.tar.lzma
+          mkdir -p /tmp/tc
+          tar -xf /tmp/toolchain.tar.lzma -C /tmp/tc
+          mkdir -p $HOME/theos/toolchain/linux/iphone $HOME/theos/sdks
+          cp -a /tmp/tc/ios-arm64e-clang-toolchain/. $HOME/theos/toolchain/linux/iphone/
+          curl -L -o /tmp/sdks.tar.gz https://api.github.com/repos/theos/sdks/tarball/master
+          mkdir -p /tmp/sdks
+          tar -xzf /tmp/sdks.tar.gz -C /tmp/sdks --strip-components=1
+          cp -a /tmp/sdks/*.sdk $HOME/theos/sdks/
 
       - name: Build tweak
         run: make
