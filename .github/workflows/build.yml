@@ -1,0 +1,27 @@
+name: Build LCForcePlayback
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare Theos
+        uses: beerpiss/theos-action@v1
+        with:
+          cache: true
+
+      - name: Build tweak
+        run: make
+
+      - name: Upload dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: LCForcePlayback-dylib
+          path: .theos/obj/debug/LCForcePlayback.dylib
+          if-no-files-found: error
