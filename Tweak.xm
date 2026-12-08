@@ -12,7 +12,8 @@ static void LCSetPlayback(void) {
     AVAudioSession *session = [AVAudioSession sharedInstance];
     [session setCategory:AVAudioSessionCategoryPlayback
                     mode:AVAudioSessionModeDefault
-                 options:0 error:nil];
+                 options:0
+                   error:nil];
     [session setActive:YES error:nil];
 }
 
@@ -20,12 +21,13 @@ static void LCEnsurePlayback(void) {
     if (lcInterrupted) return;
     AVAudioSession *session = [AVAudioSession sharedInstance];
     BOOL catOK = [[session category] isEqualToString:AVAudioSessionCategoryPlayback];
-    BOOL activeOK = [session isActive];
+    BOOL activeOK = [[session valueForKey:@"active"] boolValue];
     if (catOK && activeOK) return;
     if (!catOK) {
         [session setCategory:AVAudioSessionCategoryPlayback
                         mode:AVAudioSessionModeDefault
-                     options:0 error:nil];
+                     options:0
+                       error:nil];
     }
     if (!activeOK) {
         [session setActive:YES error:nil];
@@ -92,7 +94,7 @@ static void LCEnsurePlayback(void) {
                     object:nil queue:[NSOperationQueue mainQueue]
                usingBlock:^(NSNotification *note) {
         NSNumber *typeNum = note.userInfo[AVAudioSessionInterruptionTypeKey];
-        AVAudioSessionInterruptionType type = typeNum.integerValue;
+        AVAudioSessionInterruptionType type = (AVAudioSessionInterruptionType)typeNum.integerValue;
         if (type == AVAudioSessionInterruptionTypeBegan) {
             lcInterrupted = YES;
         } else if (type == AVAudioSessionInterruptionTypeEnded) {
